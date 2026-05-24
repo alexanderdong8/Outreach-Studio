@@ -25,21 +25,18 @@ export default async function RunStatusPage({
   return (
     <main className="page-shell">
       <div className="page-frame">
-        <AppNav status={<span className="status-pill">{run.status}</span>} />
+        <AppNav accountLabel={user.email} />
 
         <section className="hero-panel">
           <div className="hero-copy">
             <span className="eyebrow">Send status</span>
-            <h1 className="title compact">Track this outreach batch from queue to completion.</h1>
-            <p className="lead">
-              Immediate sends run through the paced SMTP queue. Scheduled batches wait for their timestamp and can be
-              processed from the history page helper.
-            </p>
+            <h1 className="title compact">Send status.</h1>
+            <p className="lead">Track the latest batch.</p>
           </div>
         </section>
 
         <section className="section-band tight">
-          <div className="dark-panel">
+          <div className="content-panel draft-summary-panel">
             <div className="editor-summary">
               <div className="stat-card">
                 <strong>{run.companyName}</strong>
@@ -81,8 +78,8 @@ export default async function RunStatusPage({
           </div>
 
           <div className="header-row">
-            <Link className="ghost-button" href="/history">
-              Back to history
+            <Link className="ghost-button" href="/outreach">
+              Start new outreach
             </Link>
             <Link className="secondary-button" href={`/runs/${runId}/drafts`}>
               Reopen drafts

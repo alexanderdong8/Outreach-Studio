@@ -7,95 +7,52 @@ export const dynamic = "force-dynamic";
 
 function HeroArtwork() {
   return (
-    <div aria-label="Animated outreach path illustration" className="hero-art-card" role="img">
-      <div className="hero-art-label">
-        <strong>Review first</strong> / send only when ready
-      </div>
-      <svg className="hero-art-svg" viewBox="0 0 640 720">
-        <circle className="draw-blob" cx="416" cy="168" r="72" />
+    <div aria-label="Animated hand-drawn email illustration" className="hero-art-card email-art" role="img">
+      <svg className="hero-art-svg" viewBox="0 0 720 560">
+        <circle className="draw-blob email-stamp" cx="540" cy="132" r="66" />
         <path
-          className="draw-line"
-          d="M149 413 C180 268 238 292 220 407 C214 448 186 506 144 478 C96 445 144 284 234 319 C321 353 238 487 204 443 C174 404 232 336 313 357 C384 376 342 468 283 461 C242 456 245 410 286 397 C343 379 394 425 356 511 C327 579 303 624 337 654 C394 705 548 700 585 612 C621 526 563 489 507 482 C421 471 418 378 483 323 C536 278 539 212 617 185"
+          className="draw-line email-outline email-outline-echo one"
+          d="M98 184 C99 146 133 130 186 130 L546 132 C599 133 629 154 626 188 L602 386 C599 407 574 414 520 414 L154 404 C118 403 97 385 98 354 Z"
         />
-        <path className="draw-line secondary" d="M120 158 C166 120 204 121 238 159 C272 198 292 198 329 165" />
-        <g transform="translate(75 92)">
-          <rect className="mail-node" height="74" rx="12" width="124" x="0" y="0" />
-          <path className="mail-line" d="M22 24 L62 49 L102 24" />
-          <path className="mail-line" d="M24 54 L48 38" />
-          <path className="mail-line" d="M100 54 L76 38" />
-        </g>
-        <g transform="translate(430 512)">
-          <rect className="mail-node" height="88" rx="14" width="142" x="0" y="0" />
-          <path className="mail-line" d="M24 30 L71 59 L118 30" />
-          <path className="mail-line" d="M27 66 L55 47" />
-          <path className="mail-line" d="M115 66 L87 47" />
-        </g>
+        <path
+          className="draw-line email-outline email-outline-echo two"
+          d="M101 179 C105 145 137 131 186 130 L546 132 C596 133 626 153 623 189 L600 388 C597 406 572 412 518 412 L155 402 C120 401 100 384 101 355 Z"
+        />
+        <path
+          className="draw-line email-outline email-outline-main"
+          d="M100 182 C102 146 136 130 186 130 L546 132 C598 133 628 154 625 188 L601 387 C598 407 572 413 518 413 L155 403 C120 402 98 385 100 355 Z"
+        />
+        <path className="draw-line email-fold" d="M107 190 C173 242 252 297 348 352 C437 298 522 241 616 190" />
+        <path className="draw-line email-fold email-fold-echo" d="M106 192 C175 245 251 296 348 350 C438 300 524 240 617 191" />
+        <path className="draw-line email-fold secondary" d="M100 356 C183 340 270 338 348 352 C431 372 512 394 594 404" />
+        <path className="draw-line email-trail" d="M185 76 C249 33 329 45 370 90 C397 120 391 157 352 175 C302 198 238 167 254 126 C266 94 313 89 342 111" />
       </svg>
     </div>
   );
 }
 
 export default async function HomePage() {
-  const { user, isSenderConfigured, sender } = await getCurrentUserWithSenderStatus();
+  const { user } = await getCurrentUserWithSenderStatus();
 
   return (
-    <main className="page-shell">
-      <div className="page-frame">
-        <AppNav
-          action={
-            <Link className="primary-button" href="/flows/recruiter-follow-up/new">
-              Start outreach
-            </Link>
-          }
-          status={
-            <span className={`status-pill${isSenderConfigured ? "" : " low"}`}>
-              {isSenderConfigured ? "SMTP ready" : "SMTP needed"}
-            </span>
-          }
-        />
+    <main className="page-shell landing-shell">
+      <div className="page-frame landing-frame">
+        <AppNav accountLabel={user.email} />
 
-        <section className="hero-panel">
+        <section className="hero-panel landing-hero">
           <div className="hero-grid">
             <div className="hero-copy">
               <span className="eyebrow">Personal outreach studio</span>
-              <h1 className="title">Find the people you need.</h1>
-              <p className="lead">
-                Outreach Studio is a single-user, review-first workflow for internship follow-ups. It finds recruiter
-                contacts, prepares drafts from your template, attaches your resume, and waits for your approval before
-                anything leaves your Gmail.
-              </p>
+              <h1 className="title landing-title">Find the people you need.</h1>
+              <p className="lead landing-lead">Find recruiters. Review drafts. Send when ready.</p>
 
-              <div className="prompt-card">
-                <div className="prompt-row">
-                  <input
-                    aria-label="Outreach goal"
-                    className="prompt-input"
-                    defaultValue="Find technical and campus recruiters for my SWE internship follow-up."
-                    readOnly
-                  />
-                  <Link className="primary-button" href="/flows/recruiter-follow-up/new">
-                    Ask Studio
-                  </Link>
-                </div>
-                <div className="chip-row" aria-label="Suggested outreach prompts">
-                  <Link className="suggestion-chip" href="/flows/recruiter-follow-up/new">
-                    Technical recruiters
-                  </Link>
-                  <Link className="suggestion-chip" href="/flows/recruiter-follow-up/new">
-                    Campus recruiting
-                  </Link>
-                  <Link className="suggestion-chip" href="/flows/recruiter-follow-up/new">
-                    Early careers
-                  </Link>
-                </div>
+              <div className="prompt-card hero-prompt-preview">
+                <div className="hero-prompt-line">Find 10 recruiters at Google</div>
+                <Link className="primary-button" href="/outreach">
+                  Start Outreach
+                </Link>
               </div>
 
-              <div className="chip-row">
-                <span className="status-pill">Owner: {user.email}</span>
-                <span className={`status-pill${isSenderConfigured ? "" : " low"}`}>
-                  {isSenderConfigured ? `Sending as ${sender.user}` : "Sender credentials missing"}
-                </span>
-              </div>
             </div>
 
             <HeroArtwork />
@@ -106,49 +63,18 @@ export default async function HomePage() {
           <div className="workflow-steps">
             <article className="workflow-step">
               <span>01</span>
-              <h3>Discover</h3>
-              <p>Search Hunter for company-domain contacts that match recruiter and early-career roles.</p>
+              <h3>Prompt</h3>
+              <p>Describe the company and start discovery.</p>
             </article>
             <article className="workflow-step">
               <span>02</span>
-              <h3>Approve</h3>
-              <p>Inspect names, titles, confidence, and source links before drafts are generated.</p>
+              <h3>Review</h3>
+              <p>Keep only the contacts you want.</p>
             </article>
             <article className="workflow-step">
               <span>03</span>
-              <h3>Send</h3>
-              <p>Edit each message, attach your resume, and queue the batch only after final review.</p>
-            </article>
-          </div>
-        </section>
-
-        <section className="section-band">
-          <div className="grid">
-            <article className="feature-card">
-              <span className="feature-kicker">Safety gate</span>
-              <h2>No automatic sends</h2>
-              <p className="section-copy">
-                Contacts and drafts both require approval, so the app helps you move faster without losing judgment.
-              </p>
-            </article>
-            <article className="feature-card">
-              <span className="feature-kicker">Single sender</span>
-              <h2>Your Gmail stays the source</h2>
-              <p className="section-copy">
-                SMTP credentials determine readiness. When they are missing, the app still prepares runs but blocks
-                delivery.
-              </p>
-            </article>
-            <article className="dark-panel">
-              <span className="mini-label">Current sender</span>
-              <h2 className="section-title stack-sm">
-                {isSenderConfigured ? "Ready to queue" : "Draft-only mode"}
-              </h2>
-              <p className="section-copy">
-                {isSenderConfigured
-                  ? `Configured through ${sender.host}:${sender.port}.`
-                  : "Add SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, and SMTP_PASS to .env.local to enable delivery."}
-              </p>
+              <h3>Queue</h3>
+              <p>Edit drafts before queueing.</p>
             </article>
           </div>
         </section>

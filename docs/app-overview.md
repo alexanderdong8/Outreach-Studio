@@ -17,7 +17,7 @@ The app is currently hard-coded for one owner and one sender identity:
 
 - Sender email comes from `APP_OWNER_EMAIL`
 - Gmail sending uses SMTP credentials from environment variables
-- Recruiter discovery uses the Hunter API
+- Recruiter discovery uses the Apollo API
 - App data is stored in PostgreSQL
 
 ## Core Product Behavior
@@ -60,7 +60,7 @@ Primary purpose:
 - Reopen recent runs
 - See whether sender configuration is ready
 
-### `/flows/recruiter-follow-up/new`
+### `/outreach`
 
 This is the recruiter outreach setup page.
 
@@ -84,7 +84,7 @@ Primary purpose:
 
 This is the recruiter review page.
 
-After the app queries Hunter, it shows the discovered contacts here. The user can inspect each recruiter before deciding whether they should be included in draft generation.
+After the app queries Apollo, it shows the discovered contacts here. The user can inspect each recruiter before deciding whether they should be included in draft generation.
 
 Displayed recruiter details include:
 
@@ -167,7 +167,7 @@ The user opens the recruiter follow-up flow and enters:
 
 ### 2. Discover Recruiters
 
-The app calls Hunter to find likely recruiter contacts for the company domain.
+The app calls Apollo to resolve the organization and find likely recruiter contacts for the company.
 
 The search is optimized for recruiter-style roles such as:
 
@@ -224,13 +224,13 @@ The body is based on a fixed follow-up template and currently only personalizes 
 
 ## External Services
 
-### Hunter API
+### Apollo API
 
-Hunter is used to discover company contacts and identify likely recruiters.
+Apollo is used to resolve companies, search recruiter-like people, and enrich results with email data.
 
 Current design assumptions:
 
-- Hunter is the primary contact discovery provider
+- Apollo is the primary contact discovery provider
 - The app is optimized to avoid wasting credits
 - Requested recruiter count is intentionally modest to fit free-tier or low-credit usage better
 
@@ -261,7 +261,7 @@ The database stores:
 - The app is currently single-user only
 - The app currently supports one outreach flow
 - SMTP must be configured before sending will work
-- Recruiter discovery quality depends on Hunter's available company/domain data
+- Recruiter discovery quality depends on Apollo's available company and people data
 - Resume support is limited to the attachment flow designed for this app
 
 ## Future Extension Points
@@ -273,7 +273,7 @@ Examples of future expansions:
 - professor outreach
 - alumni networking outreach
 - different templates by company type
-- more provider options beyond Hunter
+- more provider options beyond Apollo
 - richer duplicate and follow-up logic
 
 The existing flow-selection page is intended to become the home for those future workflows.

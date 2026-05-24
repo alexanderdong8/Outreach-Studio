@@ -4,8 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { discoverRecruitersWithHunter } from "@/server/hunter";
+import { discoverRecruitersWithApollo } from "@/server/apollo";
 import { requireCurrentUser } from "@/server/current-user";
+import { DEFAULT_DUPLICATE_SCOPE, DEFAULT_TITLE_PRESET, parseOutreachPrompt } from "@/server/outreach-request";
 import { buildRecruiterFollowUpDraft } from "@/server/recruiter-flow";
 import {
   createOutreachRun,
@@ -16,7 +17,7 @@ import {
   insertRecruiterCandidates,
   listPreviouslySeenEmails,
   updateCandidateSelections,
-  updateDraftBodies,
+  updateDraftContent,
   updateRunStatus,
   upsertDraftsForApprovedCandidates,
 } from "@/server/repositories";
@@ -27,11 +28,8 @@ import type { DuplicateScope, TitlePresetKey } from "@/server/domain";
 import { normalizeCompanyName } from "@/server/utils";
 
 const runSchema = z.object({
-  companyName: z.string().min(1),
-  targetBrief: z.string().optional(),
-  requestedCount: z.coerce.number().int().min(1).max(10),
-  titlePreset: z.enum(["technical-and-campus", "technical-only", "campus-only"]),
-  duplicateScope: z.enum(["sent-only", "surfaced-and-sent", "none"]),
+  flowType: z.literal("recruiters").optional(),
+  prompt: z.string().min(1),
   resumeAssetId: z.string().optional(),
   makeDefaultResume: z.boolean().optional(),
 });
@@ -57,48 +55,59 @@ export async function createRecruiterRunAction(formData: FormData) {
     throw new Error("User record not found.");
   }
 
-  const parsed = runSchema.parse({
-    companyName: formData.get("companyName"),
-    targetBrief: formData.get("targetBrief") || undefined,
-    requestedCount: formData.get("requestedCount"),
-    titlePreset: formData.get("titlePreset"),
-    duplicateScope: formData.get("duplicateScope"),
+  const parsed = runSchema.safeParse({
+    flowType: formData.get("flowType") || undefined,
+    prompt: formData.get("prompt"),
     resumeAssetId: formData.get("resumeAssetId") || undefined,
     makeDefaultResume: formData.get("makeDefaultResume") === "on",
   });
 
+  if (!parsed.success) {
+    redirect(`/outreach?error=${encodeURIComponent("Type a prompt like “Find recruiters at Google”.")}`);
+  }
+
+  let request: ReturnType<typeof parseOutreachPrompt>;
+  try {
+    request = parseOutreachPrompt(parsed.data.prompt);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Type a prompt like “Find recruiters at Google”.";
+    redirect(`/outreach?error=${encodeURIComponent(message)}`);
+  }
+
   const uploadedResume = formData.get("resume");
-  let resumeAssetId = parsed.resumeAssetId ?? user.defaultResumeAssetId ?? null;
+  let resumeAssetId = parsed.data.resumeAssetId ?? user.defaultResumeAssetId ?? null;
 
   if (uploadedResume instanceof File && uploadedResume.size > 0) {
     const savedResume = await saveResumeForUser({
       userId: currentUser.id,
       file: uploadedResume,
-      makeDefault: parsed.makeDefaultResume ?? false,
+      makeDefault: parsed.data.makeDefaultResume ?? false,
     });
     resumeAssetId = savedResume.id;
   }
 
-  const companyKey = normalizeCompanyName(parsed.companyName);
+  const titlePreset: TitlePresetKey = DEFAULT_TITLE_PRESET;
+  const duplicateScope: DuplicateScope = DEFAULT_DUPLICATE_SCOPE;
+  const companyKey = normalizeCompanyName(request.companyName);
   const run = await createOutreachRun({
     userId: currentUser.id,
-    companyName: parsed.companyName,
+    companyName: request.companyName,
     companyKey,
-    requestedCount: parsed.requestedCount,
-    titlePreset: parsed.titlePreset as TitlePresetKey,
-    duplicateScope: parsed.duplicateScope as DuplicateScope,
+    requestedCount: request.requestedCount,
+    titlePreset,
+    duplicateScope,
     resumeAssetId,
   });
 
-  const excludedEmails = await listPreviouslySeenEmails(currentUser.id, companyKey, parsed.duplicateScope as DuplicateScope);
-  const recruiters = await discoverRecruitersWithHunter({
-    company: parsed.companyName,
-    titlePreset: parsed.titlePreset as TitlePresetKey,
-    requestedCount: parsed.requestedCount,
+  const excludedEmails = await listPreviouslySeenEmails(currentUser.id, companyKey, duplicateScope);
+  const recruiters = await discoverRecruitersWithApollo({
+    company: request.companyName,
+    requestedCount: request.requestedCount,
     excludedEmails,
   });
 
-  await insertRecruiterCandidates(run.id, currentUser.id, "hunter", recruiters);
+  await insertRecruiterCandidates(run.id, currentUser.id, "apollo", recruiters);
+  revalidatePath("/outreach");
   revalidatePath("/flows");
   redirect(`/runs/${run.id}/contacts`);
 }
@@ -151,18 +160,45 @@ export async function submitSendBatchAction(formData: FormData) {
     throw new Error("Configure SMTP in .env.local before queueing a batch.");
   }
 
-  const updates: Array<{ draftId: string; body: string }> = [];
+  const draftUpdates = new Map<string, { subject?: string; body?: string }>();
 
   for (const [key, value] of formData.entries()) {
-    if (key.startsWith("body_") && typeof value === "string") {
-      updates.push({
-        draftId: key.replace("body_", ""),
+    if (typeof value !== "string") {
+      continue;
+    }
+
+    if (key.startsWith("subject_")) {
+      const draftId = key.replace("subject_", "");
+      draftUpdates.set(draftId, {
+        ...draftUpdates.get(draftId),
+        subject: value,
+      });
+    }
+
+    if (key.startsWith("body_")) {
+      const draftId = key.replace("body_", "");
+      draftUpdates.set(draftId, {
+        ...draftUpdates.get(draftId),
         body: value,
       });
     }
   }
 
-  await updateDraftBodies(runId, updates);
+  await updateDraftContent(
+    runId,
+    selectedDraftIds
+      .map((draftId) => {
+        const update = draftUpdates.get(draftId);
+        return update?.subject !== undefined && update.body !== undefined
+          ? {
+              draftId,
+              subject: update.subject,
+              body: update.body,
+            }
+          : null;
+      })
+      .filter((update): update is { draftId: string; subject: string; body: string } => update !== null),
+  );
 
   const batch = await createSendBatch({
     runId,

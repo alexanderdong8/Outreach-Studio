@@ -4,6 +4,7 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1).optional(),
   APP_OWNER_EMAIL: z.string().email().optional(),
   APP_OWNER_NAME: z.string().min(1).optional(),
+  APOLLO_API_KEY: z.string().min(1).optional(),
   HUNTER_API_KEY: z.string().min(1).optional(),
   APP_BASE_URL: z.string().url().optional(),
   JOB_SECRET: z.string().min(1).optional(),

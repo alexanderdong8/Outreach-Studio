@@ -26,23 +26,20 @@ export default async function ContactReviewPage({
   return (
     <main className="page-shell">
       <div className="page-frame">
-        <AppNav status={<span className="status-pill">{run.companyName}</span>} />
+        <AppNav accountLabel={user.email} />
 
         <section className="hero-panel">
           <div className="hero-copy">
             <span className="eyebrow">Review contacts</span>
-            <h1 className="title compact">Confirm the recruiters before any drafts are created.</h1>
-            <p className="lead">
-              This is the first approval gate. Keep the contacts that look relevant, remove weak matches, then generate
-              drafts only for the people you want to email.
-            </p>
+            <h1 className="title compact">Review contacts.</h1>
+            <p className="lead">Select who should receive a draft.</p>
           </div>
         </section>
 
         <form action={generateDraftsAction} className="form-grid">
           <input name="runId" type="hidden" value={runId} />
 
-          <div className="dark-panel">
+          <div className="content-panel draft-summary-panel">
             <div className="stats-grid">
               <div className="stat-card">
                 <strong>{candidates.length}</strong>
@@ -53,8 +50,8 @@ export default async function ContactReviewPage({
                 <div className="muted">Requested</div>
               </div>
               <div className="stat-card">
-                <strong>{run.duplicateScope}</strong>
-                <div className="muted">Duplicate filter</div>
+                <strong>{run.companyName}</strong>
+                <div className="muted">Company</div>
               </div>
             </div>
           </div>
@@ -62,8 +59,8 @@ export default async function ContactReviewPage({
           {candidates.length === 0 ? (
             <div className="content-panel">
               <p className="muted">
-                No sendable contacts were found for this run. Try a broader company query or adjust the recruiter title
-                preset.
+                No strong recruiter matches were found for {run.companyName}. Try spelling out the company name or
+                starting a fresh outreach prompt.
               </p>
             </div>
           ) : (
@@ -118,7 +115,7 @@ export default async function ContactReviewPage({
           )}
 
           <div className="header-row">
-            <Link className="ghost-button" href="/flows/recruiter-follow-up/new">
+            <Link className="ghost-button" href="/outreach">
               Start over
             </Link>
             {candidates.length > 0 ? (

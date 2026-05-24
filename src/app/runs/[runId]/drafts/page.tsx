@@ -26,33 +26,24 @@ export default async function DraftReviewPage({
   return (
     <main className="page-shell">
       <div className="page-frame">
-        <AppNav
-          status={
-            <span className={`status-pill${isSenderConfigured ? "" : " low"}`}>
-              {isSenderConfigured ? "Queue ready" : "SMTP needed"}
-            </span>
-          }
-        />
+        <AppNav accountLabel={user.email} />
 
         <section className="hero-panel">
           <div className="hero-copy">
             <span className="eyebrow">Draft review</span>
-            <h1 className="title compact">Edit every email before it enters the send queue.</h1>
-            <p className="lead">
-              This is the final approval gate. The subject line is fixed, each body remains editable, and the selected
-              resume attaches to every approved email in this batch.
-            </p>
+            <h1 className="title compact">Review before queue.</h1>
+            <p className="lead">Edit the subject and body, then send when ready.</p>
           </div>
         </section>
 
         <form action={submitSendBatchAction} className="draft-grid">
           <input name="runId" type="hidden" value={runId} />
 
-          <div className="dark-panel">
+          <div className="content-panel draft-summary-panel">
             <div className="editor-summary">
               <div className="stat-card">
                 <strong>{drafts.length}</strong>
-                <div className="muted">Drafts ready</div>
+                <div className="muted">Drafts</div>
               </div>
               <div className="stat-card">
                 <strong>{resume?.fileName ?? "No resume selected"}</strong>
@@ -82,7 +73,11 @@ export default async function DraftReviewPage({
 
               <div className="field stack-md">
                 <label>Subject</label>
-                <input readOnly value={draft.subject} />
+                <input
+                  aria-label={`Subject for ${draft.candidateName}`}
+                  defaultValue={draft.subject}
+                  name={`subject_${draft.id}`}
+                />
               </div>
 
               <div className="field stack-md">
@@ -98,8 +93,8 @@ export default async function DraftReviewPage({
                 <h2 className="section-title">Queue settings</h2>
                 <p className="section-copy">
                   {isSenderConfigured
-                    ? "Send now through the paced queue or schedule the batch for later."
-                    : "Add SMTP settings to .env.local before queueing this batch."}
+                    ? "Send now or schedule for later."
+                    : "SMTP settings are required before sending."}
                 </p>
               </div>
               <span className={`status-pill${isSenderConfigured ? "" : " low"}`}>

@@ -18,31 +18,21 @@ export function BrandLockup() {
 }
 
 export function AppNav({
-  action,
-  status,
+  accountLabel,
 }: {
-  action?: React.ReactNode;
-  status?: React.ReactNode;
+  accountLabel: string;
 }) {
   return (
     <header className="app-nav">
       <BrandLockup />
-      <nav aria-label="Primary navigation" className="nav-links">
-        <Link className="nav-link" href="/">
-          Home
-        </Link>
-        <Link className="nav-link" href="/flows">
-          Flows
-        </Link>
-        <Link className="nav-link" href="/history">
-          History
-        </Link>
-      </nav>
       <div className="nav-actions">
-        {status}
-        {action}
+        <Link className="primary-button" href="/outreach">
+          Start Outreach
+        </Link>
+        <span className="account-pill" title={accountLabel}>
+          {accountLabel}
+        </span>
       </div>
     </header>
   );
 }
-

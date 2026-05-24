@@ -15,29 +15,25 @@ export default async function HistoryPage() {
   return (
     <main className="page-shell">
       <div className="page-frame">
-        <AppNav
-          action={
+        <AppNav accountLabel={user.email} />
+
+        <section className="hero-panel">
+          <div className="hero-copy">
+            <span className="eyebrow">History</span>
+            <h1 className="title compact">Outreach history.</h1>
+            <p className="lead">Review past runs and avoid repeat contacts.</p>
+          </div>
+        </section>
+
+        <section className="section-band tight">
+          <div className="header-row history-toolbar">
+            <span className="status-pill">{runs.length} runs</span>
             <form action={processScheduledBatchesAction}>
               <button className="secondary-button" type="submit">
                 Process scheduled
               </button>
             </form>
-          }
-          status={<span className="status-pill">{runs.length} runs</span>}
-        />
-
-        <section className="hero-panel">
-          <div className="hero-copy">
-            <span className="eyebrow">History</span>
-            <h1 className="title compact">Track outreach runs so duplicates stay out of your queue.</h1>
-            <p className="lead">
-              Every company run stores recruiter history, draft state, and the latest send batch so future searches can
-              avoid contacts you have already surfaced or sent.
-            </p>
           </div>
-        </section>
-
-        <section className="section-band tight">
           {runs.length === 0 ? (
             <div className="content-panel">
               <p className="muted">There is no outreach history yet.</p>
@@ -50,7 +46,7 @@ export default async function HistoryPage() {
                     <div>
                       <h2 className="section-title">{run.companyName}</h2>
                       <p className="section-copy">
-                        {run.requestedCount} requested / duplicate scope: {run.duplicateScope}
+                        {run.requestedCount} requested / duplicate guard: {run.duplicateScope}
                       </p>
                     </div>
                     <span className="status-pill">{run.status}</span>

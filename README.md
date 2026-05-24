@@ -1,6 +1,6 @@
 # Email Bot
 
-Hunter-powered recruiter outreach app built with Next.js, owner-only Gmail SMTP sending, and Postgres-backed history.
+Apollo-powered recruiter outreach app built with Next.js, owner-only Gmail SMTP sending, and Postgres-backed history.
 
 ## Run The App
 
@@ -20,7 +20,7 @@ Copy-Item .env.example .env.local
    - `DATABASE_URL`
    - `APP_OWNER_EMAIL`
    - `APP_OWNER_NAME`
-   - `HUNTER_API_KEY`
+   - `APOLLO_API_KEY`
    - `SMTP_HOST`
    - `SMTP_PORT`
    - `SMTP_SECURE`
@@ -56,7 +56,7 @@ http://localhost:3000
 ## What V1 Does
 
 - Owner-only Gmail SMTP sending with an app password
-- Recruiter discovery through Hunter Domain Search
+- Recruiter discovery through Apollo organization search plus people search
 - Contact review before draft generation
 - Exact recruiter follow-up template with editable drafts
 - Resume attachment per run with optional remembered default
@@ -66,7 +66,7 @@ http://localhost:3000
 ## Local Setup
 
 1. Copy `.env.example` to `.env.local`.
-2. Fill in Hunter, Postgres, and Gmail SMTP credentials.
+2. Fill in Apollo, Postgres, and Gmail SMTP credentials.
 3. Apply the schema with `npm run db:push`.
 4. Start the app with `npm run dev`.
 

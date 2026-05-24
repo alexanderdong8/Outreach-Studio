@@ -439,7 +439,10 @@ export async function listDraftsForRun(userId: string, runId: string) {
   }));
 }
 
-export async function updateDraftBodies(runId: string, updates: Array<{ draftId: string; body: string }>) {
+export async function updateDraftContent(
+  runId: string,
+  updates: Array<{ draftId: string; subject: string; body: string }>,
+) {
   if (updates.length === 0) {
     return;
   }
@@ -448,9 +451,9 @@ export async function updateDraftBodies(runId: string, updates: Array<{ draftId:
     for (const update of updates) {
       await client.query(
         `UPDATE email_drafts
-         SET body = $2, manual_edited = TRUE, updated_at = NOW()
-         WHERE id = $1 AND run_id = $3`,
-        [update.draftId, update.body, runId],
+         SET subject = $2, body = $3, manual_edited = TRUE, updated_at = NOW()
+         WHERE id = $1 AND run_id = $4`,
+        [update.draftId, update.subject, update.body, runId],
       );
     }
   });
