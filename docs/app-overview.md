@@ -2,11 +2,11 @@
 
 ## What This App Does
 
-This app is a single-user outreach tool for sending recruiter follow-up emails at scale, with a required human review step before anything goes out.
+This app is a single-user outreach tool for finding company contacts and sending follow-up emails at scale, with a required human review step before anything goes out.
 
 The current version is built for one main workflow:
 
-- Find recruiter contacts for a target company
+- Find recruiter or company-people contacts for a target company
 - Draft personalized follow-up emails using a fixed SWE internship interest template
 - Attach the user's resume
 - Let the user review and edit every draft
@@ -17,7 +17,7 @@ The app is currently hard-coded for one owner and one sender identity:
 
 - Sender email comes from `APP_OWNER_EMAIL`
 - Gmail sending uses SMTP credentials from environment variables
-- Recruiter discovery uses the Apollo API
+- People discovery uses People Data Labs plus Hunter
 - App data is stored in PostgreSQL
 
 ## Core Product Behavior
@@ -50,9 +50,9 @@ This is the flow selection dashboard.
 
 Right now it exposes one flow:
 
-- `Recruiter Follow-Up`
+- `People Search`
 
-It also shows recent outreach runs and whether the app is currently ready to send email through SMTP.
+It also redirects into the outreach entry point while preserving older links.
 
 Primary purpose:
 
@@ -62,42 +62,41 @@ Primary purpose:
 
 ### `/outreach`
 
-This is the recruiter outreach setup page.
+This is the company-people outreach setup page.
 
 The user configures a new outreach run here.
 
 Inputs on this page include:
 
-- Company name
-- Number of recruiter contacts to find
-- Recruiter title preset or targeting preference
-- Duplicate filtering behavior
-- Resume file selection or upload
+- natural-language company people search prompt
+- optional role target in the prompt
+- optional location target in the prompt
+- resume upload
 
 Primary purpose:
 
 - Start a run for one company
-- Define how many recruiters to look for
+- Define how many people to look for
 - Choose the resume that will be attached to every email in that run
 
 ### `/runs/[runId]/contacts`
 
-This is the recruiter review page.
+This is the people review page.
 
-After the app queries Apollo, it shows the discovered contacts here. The user can inspect each recruiter before deciding whether they should be included in draft generation.
+After the app queries People Data Labs and verifies email with Hunter, it shows the discovered contacts here. The user can inspect each person before deciding whether they should be included in draft generation.
 
-Displayed recruiter details include:
+Displayed contact details include:
 
 - Name
 - Title
 - Email
 - Source/provider
 - Confidence or quality signal
-- Public profile link when available
+- LinkedIn profile link from the candidate name
 
 Primary purpose:
 
-- Review discovered recruiters
+- Review discovered people
 - Remove weak or irrelevant contacts
 - Approve the final set of people who should get drafts
 
@@ -105,7 +104,7 @@ Primary purpose:
 
 This is the draft review and edit page.
 
-Once recruiters are approved, the app generates one email draft per selected contact using the fixed follow-up template. The user can edit each email before sending.
+Once contacts are approved, the app generates one email draft per selected contact using the fixed follow-up template. The user can edit each email before sending.
 
 This page also shows:
 
@@ -158,25 +157,23 @@ The app currently supports one end-to-end flow.
 
 ### 1. Start A Run
 
-The user opens the recruiter follow-up flow and enters:
+The user opens the outreach flow and enters:
 
-- the company name
-- how many recruiters to find
-- recruiter targeting preferences
+- a natural-language prompt describing the company, people target, and optional location
 - a resume to attach
 
-### 2. Discover Recruiters
+### 2. Discover People
 
-The app calls Apollo to resolve the organization and find likely recruiter contacts for the company.
+The app calls People Data Labs to find likely people at the company, then uses Hunter to find and verify work emails.
 
-The search is optimized for recruiter-style roles such as:
+If the prompt does not specify a role, the search defaults to recruiter-style roles such as:
 
 - technical recruiter
 - campus recruiter
 - university recruiter
 - talent acquisition
 
-The app filters out contacts that are missing usable email addresses or look too weak to send to.
+The app filters out contacts that are missing LinkedIn profiles, missing work emails, or failing strict Hunter validation.
 
 ### 3. Review Contacts
 
@@ -186,13 +183,13 @@ This step acts as the first approval gate.
 
 ### 4. Generate Drafts
 
-The app creates one draft per approved recruiter using the fixed internship-interest template.
+The app creates one draft per approved contact using the fixed internship-interest template.
 
 The template currently keeps:
 
 - a fixed subject line
 - the user's background and experience blurb
-- company and recruiter name substitution
+- company and person name substitution
 - the selected resume attachment
 
 ### 5. Edit Drafts
@@ -224,15 +221,19 @@ The body is based on a fixed follow-up template and currently only personalizes 
 
 ## External Services
 
-### Apollo API
+### People Data Labs
 
-Apollo is used to resolve companies, search recruiter-like people, and enrich results with email data.
+People Data Labs is used to discover people at a company, filter by role and location, and retrieve LinkedIn profile data.
 
 Current design assumptions:
 
-- Apollo is the primary contact discovery provider
+- People Data Labs is the primary person discovery provider
 - The app is optimized to avoid wasting credits
-- Requested recruiter count is intentionally modest to fit free-tier or low-credit usage better
+- Requested people count is intentionally modest to fit free-tier or low-credit usage better
+
+### Hunter API
+
+Hunter is used to find and verify work emails for the shortlisted people, and only `valid` results are surfaced in the outreach list.
 
 ### Gmail SMTP
 
@@ -261,7 +262,7 @@ The database stores:
 - The app is currently single-user only
 - The app currently supports one outreach flow
 - SMTP must be configured before sending will work
-- Recruiter discovery quality depends on Apollo's available company and people data
+- Search quality depends on People Data Labs discovery quality and Hunter email coverage
 - Resume support is limited to the attachment flow designed for this app
 
 ## Future Extension Points
@@ -273,7 +274,7 @@ Examples of future expansions:
 - professor outreach
 - alumni networking outreach
 - different templates by company type
-- more provider options beyond Apollo
+- more provider options beyond PDL and Hunter
 - richer duplicate and follow-up logic
 
 The existing flow-selection page is intended to become the home for those future workflows.

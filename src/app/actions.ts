@@ -4,9 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { discoverRecruitersWithApollo } from "@/server/apollo";
 import { requireCurrentUser } from "@/server/current-user";
-import { DEFAULT_DUPLICATE_SCOPE, DEFAULT_TITLE_PRESET, parseOutreachPrompt } from "@/server/outreach-request";
+import { DEFAULT_DUPLICATE_SCOPE, DEFAULT_TITLE_PRESET, parseSearchPrompt } from "@/server/outreach-request";
+import { discoverPeopleForOutreach } from "@/server/people-search";
 import { buildRecruiterFollowUpDraft } from "@/server/recruiter-flow";
 import {
   createOutreachRun,
@@ -28,7 +28,7 @@ import type { DuplicateScope, TitlePresetKey } from "@/server/domain";
 import { normalizeCompanyName } from "@/server/utils";
 
 const runSchema = z.object({
-  flowType: z.literal("recruiters").optional(),
+  flowType: z.literal("people").optional(),
   prompt: z.string().min(1),
   resumeAssetId: z.string().optional(),
   makeDefaultResume: z.boolean().optional(),
@@ -63,14 +63,19 @@ export async function createRecruiterRunAction(formData: FormData) {
   });
 
   if (!parsed.success) {
-    redirect(`/outreach?error=${encodeURIComponent("Type a prompt like “Find recruiters at Google”.")}`);
+    redirect(
+      `/outreach?error=${encodeURIComponent("Describe who you want, like “recruiters at Google in New York” or “I need 3 product managers at Meta”.")}`,
+    );
   }
 
-  let request: ReturnType<typeof parseOutreachPrompt>;
+  let request: Awaited<ReturnType<typeof parseSearchPrompt>>;
   try {
-    request = parseOutreachPrompt(parsed.data.prompt);
+    request = await parseSearchPrompt(parsed.data.prompt);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Type a prompt like “Find recruiters at Google”.";
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Describe who you want, like “recruiters at Google in New York” or “I need 3 product managers at Meta”.";
     redirect(`/outreach?error=${encodeURIComponent(message)}`);
   }
 
@@ -100,13 +105,21 @@ export async function createRecruiterRunAction(formData: FormData) {
   });
 
   const excludedEmails = await listPreviouslySeenEmails(currentUser.id, companyKey, duplicateScope);
-  const recruiters = await discoverRecruitersWithApollo({
-    company: request.companyName,
-    requestedCount: request.requestedCount,
-    excludedEmails,
-  });
+  let candidates;
+  try {
+    candidates = await discoverPeopleForOutreach({
+      companyName: request.companyName,
+      excludedEmails,
+      locationQuery: request.locationQuery,
+      requestedCount: request.requestedCount,
+      roleQuery: request.roleQuery,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Search failed. Try another company or prompt.";
+    redirect(`/outreach?error=${encodeURIComponent(message)}`);
+  }
 
-  await insertRecruiterCandidates(run.id, currentUser.id, "apollo", recruiters);
+  await insertRecruiterCandidates(run.id, currentUser.id, "hunter-pdl", candidates);
   revalidatePath("/outreach");
   revalidatePath("/flows");
   redirect(`/runs/${run.id}/contacts`);

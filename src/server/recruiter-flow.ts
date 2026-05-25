@@ -23,9 +23,9 @@ Alexander Dong`,
 export const FLOW_DEFINITIONS = [
   {
     key: FLOW_KEYS.recruiterFollowUp,
-    title: "Recruiter Follow-Up",
-    eyebrow: "SWE Internship Outreach",
+    title: "People Search",
+    eyebrow: "Company Outreach",
     description:
-      "Find technical and campus recruiters at a company, review the contacts, edit each draft, and send or schedule the batch from your owner-configured Gmail sender.",
+      "Find recruiters or other people at a company, review the contacts, edit each draft, and send or schedule the batch from your owner-configured Gmail sender.",
   },
 ] as const;

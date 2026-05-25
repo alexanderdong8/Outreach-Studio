@@ -4,7 +4,7 @@ import { generateDraftsAction } from "@/app/actions";
 import { AppNav } from "@/app/components/app-chrome";
 import { requireCurrentUser } from "@/server/current-user";
 import { getOutreachRunForUser, listCandidatesForRun } from "@/server/repositories";
-import { confidenceToLabel } from "@/server/utils";
+import { confidenceToLabel, getCandidateCompany, getCandidateLocation, getCandidateVerificationStatus } from "@/server/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -30,9 +30,9 @@ export default async function ContactReviewPage({
 
         <section className="hero-panel">
           <div className="hero-copy">
-            <span className="eyebrow">Review contacts</span>
-            <h1 className="title compact">Review contacts.</h1>
-            <p className="lead">Select who should receive a draft.</p>
+            <span className="eyebrow">Review people</span>
+            <h1 className="title compact">Review the people who matched your search.</h1>
+            <p className="lead">Open LinkedIn, keep the strongest contacts, then generate drafts for the people you want.</p>
           </div>
         </section>
 
@@ -59,14 +59,17 @@ export default async function ContactReviewPage({
           {candidates.length === 0 ? (
             <div className="content-panel">
               <p className="muted">
-                No strong recruiter matches were found for {run.companyName}. Try spelling out the company name or
-                starting a fresh outreach prompt.
+                People may have been found, but no contacts with both LinkedIn and a Hunter-valid work email were
+                available for {run.companyName}. Try another role, location, or company prompt.
               </p>
             </div>
           ) : (
             <div className="list-grid">
               {candidates.map((candidate) => {
                 const confidenceLabel = confidenceToLabel(candidate.confidence);
+                const location = getCandidateLocation(candidate.providerPayload);
+                const company = getCandidateCompany(candidate.providerPayload) ?? run.companyName;
+                const verification = getCandidateVerificationStatus(candidate.providerPayload);
                 const pillClass =
                   confidenceLabel === "High"
                     ? "status-pill"
@@ -75,40 +78,43 @@ export default async function ContactReviewPage({
                       : "status-pill low";
 
                 return (
-                  <label className="list-card" htmlFor={candidate.id} key={candidate.id}>
+                  <article className="list-card compact-candidate-card" key={candidate.id}>
                     <div className="run-row">
-                      <div>
-                        <strong>{candidate.fullName}</strong>
-                        <div className="candidate-meta">
-                          {candidate.title} / {candidate.email}
+                      <div className="candidate-main">
+                        {candidate.linkedinUrl ? (
+                          <a className="candidate-name-link" href={candidate.linkedinUrl} rel="noreferrer" target="_blank">
+                            {candidate.fullName}
+                          </a>
+                        ) : (
+                          <strong>{candidate.fullName}</strong>
+                        )}
+                        <div className="candidate-detail-line">
+                          {candidate.title} / {company}
+                          {location ? ` / ${location}` : ""}
+                        </div>
+                        <div className="candidate-detail-line">
+                          {candidate.email}
+                          {verification ? ` / ${verification}` : ""}
                         </div>
                       </div>
                       <span className={pillClass}>{confidenceLabel} confidence</span>
                     </div>
 
-                    <div className="candidate-meta stack-sm">
-                      {candidate.linkedinUrl ? (
-                        <a href={candidate.linkedinUrl} rel="noreferrer" target="_blank">
-                          LinkedIn
-                        </a>
-                      ) : (
-                        <span>No LinkedIn link</span>
-                      )}
-                      {" / "}
-                      {candidate.sourceUrl ? (
-                        <a href={candidate.sourceUrl} rel="noreferrer" target="_blank">
-                          Source
-                        </a>
-                      ) : (
-                        <span>No source link</span>
-                      )}
+                    <div className="compact-candidate-footer">
+                      <div className="candidate-meta">
+                        <span className="status-pill medium">{candidate.sourceProvider}</span>
+                        {candidate.sourceUrl ? (
+                          <a href={candidate.sourceUrl} rel="noreferrer" target="_blank">
+                            Source
+                          </a>
+                        ) : null}
+                      </div>
+                      <label className="muted inline-check">
+                        <input defaultChecked id={candidate.id} name="candidateIds" type="checkbox" value={candidate.id} />
+                        Include this person
+                      </label>
                     </div>
-
-                    <div className="muted inline-check stack-sm">
-                      <input defaultChecked id={candidate.id} name="candidateIds" type="checkbox" value={candidate.id} />
-                      Include this recruiter in draft generation
-                    </div>
-                  </label>
+                  </article>
                 );
               })}
             </div>

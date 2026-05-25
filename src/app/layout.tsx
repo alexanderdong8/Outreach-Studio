@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Outreach Studio",
-  description: "Review-first recruiter outreach with owner-only Gmail SMTP sending, editing, and queued delivery.",
+  description: "Review-first company outreach with owner-only Gmail SMTP sending, editing, and queued delivery.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

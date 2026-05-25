@@ -44,10 +44,10 @@ export default async function HomePage() {
             <div className="hero-copy">
               <span className="eyebrow">Personal outreach studio</span>
               <h1 className="title landing-title">Find the people you need.</h1>
-              <p className="lead landing-lead">Find recruiters. Review drafts. Send when ready.</p>
+              <p className="lead landing-lead">Find recruiters or other people at a company, review the list, and send when ready.</p>
 
               <div className="prompt-card hero-prompt-preview">
-                <div className="hero-prompt-line">Find 10 recruiters at Google</div>
+                <div className="hero-prompt-line">Need 3 product managers at Meta in Seattle</div>
                 <Link className="primary-button" href="/outreach">
                   Start Outreach
                 </Link>
@@ -64,7 +64,7 @@ export default async function HomePage() {
             <article className="workflow-step">
               <span>01</span>
               <h3>Prompt</h3>
-              <p>Describe the company and start discovery.</p>
+              <p>Describe the company, people target, and optional location.</p>
             </article>
             <article className="workflow-step">
               <span>02</span>

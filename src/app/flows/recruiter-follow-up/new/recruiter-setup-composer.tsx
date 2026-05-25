@@ -52,7 +52,7 @@ export function RecruiterSetupComposer({
             id="prompt"
             name="prompt"
             onChange={(event) => setPrompt(event.target.value)}
-            placeholder="Find 10 recruiters at Google"
+            placeholder="Need 3 recruiters at Google in New York"
             value={prompt}
           />
 
@@ -77,10 +77,11 @@ export function RecruiterSetupComposer({
                   </div>
                 ) : null}
               </div>
+              <span className="inline-note">Try recruiters, PMs, engineers, or any people search with an optional location.</span>
             </div>
 
             <button className="primary-button" type="submit">
-              Find recruiters
+              Find people
             </button>
           </div>
         </div>
@@ -101,8 +102,8 @@ export function RecruiterSetupComposer({
         <label className="sr-only" htmlFor="flowType">
           Flow
         </label>
-        <select defaultValue="recruiters" id="flowType" name="flowType">
-          <option value="recruiters">Recruiters</option>
+        <select defaultValue="people" id="flowType" name="flowType">
+          <option value="people">People search</option>
         </select>
         <div className="flow-selector-caption">Flow</div>
       </div>

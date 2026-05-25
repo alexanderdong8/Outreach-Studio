@@ -692,6 +692,43 @@ strong {
   line-height: 1.5;
 }
 
+.candidate-main {
+  display: grid;
+  gap: 6px;
+}
+
+.candidate-name-link {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(20, 20, 19, 0.15);
+  text-underline-offset: 3px;
+}
+
+.candidate-name-link:hover {
+  color: var(--primary-active);
+  text-decoration-color: rgba(169, 88, 62, 0.4);
+}
+
+.candidate-detail-line {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.compact-candidate-card {
+  display: grid;
+  gap: 16px;
+}
+
+.compact-candidate-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
 .status-pill {
   display: inline-flex;
   align-items: center;
